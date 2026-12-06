@@ -132,20 +132,19 @@ body.mob .wt.fin{font-size:clamp(1.05rem,4.7vw,1.35rem)}
 body.mob #b6{font-size:clamp(2rem,10.5vw,3.2rem);top:calc(6vh + env(safe-area-inset-top,0px))}
 
 #paper{position:fixed;z-index:6;pointer-events:none;opacity:0;transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--ts,.4));
-  transition:opacity .8s ease,transform 2.8s cubic-bezier(.2,.75,.2,1);
-  filter:drop-shadow(0 16px 34px rgba(0,0,0,.5)) drop-shadow(0 0 46px rgba(255,190,110,.16))}
+  transition:opacity .6s ease,transform 1.6s cubic-bezier(.2,.75,.2,1);border-radius:4px;
+  box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 40px rgba(255,190,110,.14)}
 #paper.on{opacity:1;transform:none}
 #paper .sheet{position:absolute;inset:0;border-radius:4px;
   background:radial-gradient(ellipse at 88% 105%,rgba(255,196,120,.28),transparent 58%),
     repeating-linear-gradient(0deg,rgba(130,100,60,.018) 0 1px,transparent 1px 3px),
     linear-gradient(180deg,#fffaf0,#f7ecd6);
-  clip-path:inset(0 0 52% 0);transition:clip-path 3s .5s cubic-bezier(.3,.7,.2,1)}
+clip-path:inset(0 0 52% 0);transition:clip-path 1.3s .15s cubic-bezier(.3,.7,.2,1)}
 #paper.on .sheet{clip-path:inset(0 0 0 0)}
-#paper .pin{position:absolute;inset:0;padding:5.5% 7%;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;
+#paper .pin{position:absolute;inset:0;padding:4.5% 6%;display:flex;flex-direction:column;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;
   color:#4a3526;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:18px;line-height:1.36;text-align:left}
 #paper .col{margin:auto 0;width:100%}
-.ln{opacity:0;transform:translateY(7px);transition:opacity 1.9s ease,transform 1.9s ease}
-.ln.on{opacity:1;transform:none}
+.ln{opacity:1}
 .ln.dt{font-size:.82em;letter-spacing:.14em;text-transform:uppercase;text-align:right;color:#8a6a4e;margin-bottom:.5em}
 .ln.to{font-family:"Allura",cursive;font-weight:400;font-size:2.5em;line-height:1.05;color:#6b3f2c}
 .ln.s1{font-style:italic;font-weight:500;margin-top:.15em}
@@ -156,6 +155,15 @@ body.mob #b6{font-size:clamp(2rem,10.5vw,3.2rem);top:calc(6vh + env(safe-area-in
 .ln.sig{font-family:"Allura",cursive;font-weight:400;font-size:2.3em;line-height:1.1;color:#6b3f2c;margin-top:.1em;text-align:right}
 body.mob #paper .ln.to{font-size:2.1em}
 body.mob #paper .ln.sig{font-size:2em}
+
+#paper.on .pin{pointer-events:auto}
+#paper .pin::-webkit-scrollbar{display:none}
+/* phone / low-memory mode: no heavy blur or animated glow */
+body.lite #hny.on{animation:none}
+body.lite #hny .w{filter:none!important;transition:opacity 1.2s ease,transform 1.2s ease}
+body.lite .btn,body.lite #snd{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.lite #hny,body.lite #msg,body.lite #l1,body.lite .wt,body.lite .tq,body.lite #fa{text-shadow:0 0 10px rgba(255,200,120,.45),0 2px 6px rgba(0,0,0,.5)}
+
 
 @media (orientation:portrait){
   .title-wrap{padding:2.2rem 1.2rem}.orbit{width:128%}
@@ -264,6 +272,7 @@ body.mob #paper .ln.sig{font-size:2em}
     <div class="ln sig">— Bhuvi</div>
   </div></div></div>
 </div>
+<audio id="bgm" preload="auto" loop></audio>
 <button id="snd" type="button" aria-label="Music on or off" title="Music on / off">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="w" d="M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg>
 </button>
@@ -274,28 +283,32 @@ body.mob #paper .ln.sig{font-size:2em}
 /* ================= SETTINGS ================= */
 const SPEED=1;               // 1 = normal, 0.8 = slower / more cinematic, 1.2 = faster
 const NAME='NAINA';          // the only text made of flowers (keep it 5 letters, or edit the letter-time lists)
-const PAUSE=3.2;             // seconds the finished garden rests before Scene 3 starts by itself
+/* phone / low-memory mode (auto-detected). Set FORCE_LITE to true or false to override. */
+const FORCE_LITE=null;
+const LITE=(FORCE_LITE!==null)?FORCE_LITE:(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<700||!!(navigator.deviceMemory&&navigator.deviceMemory<=4));
+const FRAME_MS=30;           // lite mode runs at about 30 fps (smoother than a struggling 60)
+document.body.classList.toggle('lite',LITE);
+
+const PAUSE=2;               // seconds the finished garden rests before Scene 3
 // Scene 3: when each letter's flowers arrive (seconds after Scene 3 starts)
-const LSTART=[6.6,7.95,9.3,10.65,12.0],LSPAN=1.15,TFIN=14.1;
-const HOLD3=7;               // seconds the finished NAINA stays on screen before Scene 4 begins
-// Scene 4 timeline (seconds after Scene 4 starts)
-const S4T=[3,7,11,15,19];    // when star 1..5 appears (each one gets 4 seconds)
-const TLINE=22.4;            // constellation lines start drawing
-const FA_IN=21.6;            // "Every little star has something to say..."
-const S5AT=S4T[4]+6;         // star 5 gets its 4 seconds, then 2 seconds of calm -> Scene 5 begins by itself
-// Scene 5 timeline (seconds after Scene 5 starts)
-const S5_WAVE=3.4,S5_ROCKET=6.0,S5_BURST=7.1;      // golden wave, rocket launch, first burst
-const S5_L1=9.0,S5_H=10.4;                          // small line, then "Happy New Year"
-const LS5=[12.4,13.45,14.5,15.55,16.6],LSPAN5=1.0,TFIN5=18.0;   // floral NAINA letters + finishing touches
-const WT=[17.8,21.6,25.4,29.2],WLEN=3.6,FINT=33.0;  // four wishes, then the final line
-const END5=42;                                      // Scene 6 begins by itself here
-// Scene 6 timeline (seconds after Scene 6 starts)
-const S6_FINAL=.1,S6_HNY=.6;                        // last big golden firework, "Happy New Year" fades
-const S6_DISS=3.0;                                  // fireworks -> golden fireflies, NAINA -> separate flowers, camera starts moving down
-const S6_CORNER=5.8,S6_PUSH=7.5;                    // the little corner appears, camera moves closer to the envelope
-const S6_GLOW=9.0,S6_B=10.0,S6_FLAP=9.9,S6_CARD=10.8,S6_PAPER=12.2;   // envelope glows, "Before you go...", it opens, the letter rises
-// when each line of the letter appears: date, "To Naina", two small lines, "Dear Naina,", 6 paragraphs, "Happy New Year, Naina", signature
-const LTT=[14.2,15.2,16.6,18.0,20.0,21.0,24.6,29.8,36.6,44.4,49.4,52.6,55.4];
+const LSTART=[4.6,5.5,6.4,7.3,8.2],LSPAN=.9,TFIN=9.6;
+const HOLD3=3.5;             // seconds NAINA stays before Scene 4
+// Scene 4 timeline
+const S4T=[2,5,8,11,14];     // when star 1..5 appears
+const TLINE=17.4;            // constellation lines
+const FA_IN=16.8;            // "Every little star has something to say..."
+const S5AT=S4T[4]+5.5;       // Scene 5 begins
+// Scene 5 timeline
+const S5_WAVE=3.4,S5_ROCKET=5.0,S5_BURST=6.0;
+const S5_L1=6.4,S5_H=7.4;
+const LS5=[8.6,9.4,10.2,11.0,11.8],LSPAN5=.8,TFIN5=13.2;
+const WT=[10.5,13.6,16.7,19.8],WLEN=3.0,FINT=23.0;
+const END5=27;               // Scene 6 begins
+// Scene 6 timeline
+const S6_FINAL=.1,S6_HNY=.6;
+const S6_DISS=2.4;
+const S6_CORNER=4.2,S6_PUSH=5.4;
+const S6_GLOW=6.6,S6_B=7.2,S6_FLAP=7.2,S6_CARD=8.0,S6_PAPER=9.4;
 
 /* ================= BASICS ================= */
 const cv=document.getElementById('c'),ctx=cv.getContext('2d',{alpha:false});
@@ -414,63 +427,22 @@ function petalPath(w,bend,prof){ctx.beginPath();
   for(let i=0;i<=PN;i++){const u=i/PN,y=-w*prof[i]+bend*u*u;i?ctx.lineTo(u,y):ctx.moveTo(u,y)}
   for(let i=PN;i>=0;i--){const u=i/PN;ctx.lineTo(u,w*prof[i]+bend*u*u)}ctx.closePath()}
 
-/* ================= MUSIC: generated softly with Web Audio (no audio files needed) ================= */
-let AC=null,MG=null,BUS=null,PAD=null,mute=false,nextN=0,nextChord=0,chordI=0,lastChime=0;
-const CHD=[[48,55,64,67],[45,52,60,64],[41,48,57,60],[43,50,59,62]];      // warm pad chords (MIDI notes)
-const PENT=[72,74,76,79,81,84];                                              // pentatonic bell notes
-const mf=m=>440*Math.pow(2,(m-69)/12);
-function initAudio(){
-  if(AC)return;
-  try{
-    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
-    AC=new C();if(AC.resume)AC.resume();
-    MG=AC.createGain();MG.gain.value=0;
-    const cp=AC.createDynamicsCompressor();MG.connect(cp);cp.connect(AC.destination);
-    BUS=AC.createGain();BUS.connect(MG);
-    const len=Math.floor(AC.sampleRate*3.2),buf=AC.createBuffer(2,len,AC.sampleRate);          // soft generated reverb
-    for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
-    const rv=AC.createConvolver();rv.buffer=buf;const rg=AC.createGain();rg.gain.value=.6;BUS.connect(rv);rv.connect(rg);rg.connect(MG);
-    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;
-    const pg=AC.createGain();pg.gain.value=0;lp.connect(pg);pg.connect(BUS);
-    PAD={g:pg,o:[]};
-    for(let i=0;i<4;i++){const o=AC.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=mf(CHD[0][i]);o.detune.value=(i-1.5)*5;
-      const g=AC.createGain();g.gain.value=.5;o.connect(g);g.connect(lp);o.start();PAD.o.push(o)}
-    nextN=AC.currentTime+1;nextChord=AC.currentTime;
-    setInterval(tickMusic,180);
-    MG.gain.setTargetAtTime(mute?0:.9,AC.currentTime,2.5);
-  }catch(e){AC=null}
-}
-function bell(f,t,v,d){
-  const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();
-  o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2.001;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.18,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  g2.gain.value=.3;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(BUS);
-  o.start(t);o2.start(t);o.stop(t+d+.1);o2.stop(t+d+.1)}
-// how lively the music is right now: lively in scene 5, calm and low in scene 6
-function moodNow(){
-  if(t6!==null){const k=smooth(0,7,T6);return{r:lerp(1.1,.26,k),o:lerp(0,-12,k),v:lerp(.5,.3,k),pad:lerp(.07,.085,k)}}
-  if(t5!==null)return{r:T5<3?.7:1.5,o:0,v:.5,pad:.06};
-  if(t0!==null)return{r:.3,o:0,v:.3,pad:.05};
-  return{r:0,o:0,v:.3,pad:.04}}
-function tickMusic(){
-  if(!AC||AC.state!=='running')return;
-  const now=AC.currentTime,m=moodNow();
-  PAD.g.gain.setTargetAtTime(m.pad,now,1.5);
-  if(now>=nextChord){chordI=(chordI+1)%CHD.length;const c=CHD[chordI];for(let i=0;i<4;i++)PAD.o[i].frequency.setTargetAtTime(mf(c[i]),now,1.8);nextChord=now+8}
-  if(m.r<=0)return;
-  while(nextN<now+.4){
-    if(nextN<now)nextN=now;
-    const n=PENT[(Math.random()*PENT.length)|0]+m.o;
-    bell(mf(n),nextN,m.v*(.6+Math.random()*.6),m.o<-5?3.6:2.4);
-    if(m.r>1&&Math.random()<.35)bell(mf(n+12),nextN+.12,m.v*.5,1.6);
-    nextN+=(.55+Math.random()*.9)/m.r}
-}
-function chime(sc){                                       // a tiny soft sparkle with a firework (not on every one)
-  if(!AC||AC.state!=='running'||AC.currentTime-lastChime<.6||Math.random()<.35)return;
-  lastChime=AC.currentTime;const t=AC.currentTime+.05,n=PENT[(Math.random()*PENT.length)|0]+12;
-  bell(mf(n),t,.3*sc,2.2);bell(mf(n+7),t+.09,.2*sc,1.8)}
-snd.addEventListener('click',()=>{mute=!mute;snd.classList.toggle('mute',mute);if(AC)MG.gain.setTargetAtTime(mute?0:.9,AC.currentTime,.25)});
-document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
+/* ================= MUSIC: your own mp3 file ================= */
+const MUSIC_FILE='music.mp3';   // put your mp3 next to this html file (or use a full URL)
+const MUSIC_VOL=4;             // 0 to 1
+const bgm=document.getElementById('bgm');
+let mute=false,bgmOn=false,fadeIv=0;
+function chime(){}              // kept empty so the firework code still works
+function fadeVol(to,ms){
+  clearInterval(fadeIv);const from=bgm.volume,s=performance.now();
+  fadeIv=setInterval(()=>{const k=Math.min(1,(performance.now()-s)/ms);bgm.volume=from+(to-from)*k;if(k>=1)clearInterval(fadeIv)},60)}
+function initAudio(){                                   // called from the "Let's Begin" click
+  if(bgmOn)return;bgmOn=true;
+  bgm.src=MUSIC_FILE;bgm.loop=true;bgm.volume=0;bgm.muted=mute;
+  const p=bgm.play();if(p&&p.catch)p.catch(()=>{});
+  fadeVol(MUSIC_VOL,2500)}
+snd.addEventListener('click',()=>{mute=!mute;snd.classList.toggle('mute',mute);bgm.muted=mute});
+document.addEventListener('visibilitychange',()=>{if(!bgmOn)return;if(document.hidden)bgm.pause();else{const p=bgm.play();if(p&&p.catch)p.catch(()=>{})}});
 
 /* ================= WORLD + WIND ================= */
 const ridgeY=x=>H*L.ridge+sin(x/W*2.6+.4)*H*.03+sin(x/W*6.1+1.2)*H*.008;
@@ -485,7 +457,7 @@ function wind(x,ph){return WS*(bw(clock+x*.0034+ph)*.75+.2*sin(clock*2.3+x*.011+
 function layout(){
   MOB=H>W*1.1;document.body.classList.toggle('mob',MOB);
   L=MOB?{ridge:.455,far:.5,mid:.565,front:.655,spread:.24}:{ridge:.62,far:.655,mid:.715,front:.775,spread:.16};
-  CNT=MOB?.55:1;                                   // fewer particles on phones
+  CNT=LITE?.4:(MOB?.55:1);                                   // fewer particles on phones
   CX=W/2;CY=H*(MOB?.38:.36);BX=W/2;BY=H*.17;       // scene 5: where the stars meet / where the first rocket bursts
   const R=rng((seed^0x3c6ef372)|0);SS=[];          // scene 5: shooting stars
   for(const t of [4.2,5.0,5.8,14.8,23.2,31.5]){
@@ -499,12 +471,12 @@ function layout6(){
   C6={ex:W*.5,ey:H*(m?.745:.795),ew:m?Math.min(W*.5,260):Math.min(W*.19,300),
       tx:W*(m?.22:.19),ty:H*(m?.985:.9),th:m?H*.15:Math.min(H*.25,W*.15),
       lx:W*(m?.8:.81),ly:H*(m?.985:.905),lh:m?H*.15:H*.27,
-      pw:m?Math.min(W*.94,540):Math.min(W*.46,660),ph:m?Math.min(H*.76,760):Math.min(H*.78,700),pcx:W*.5,pcy:H*(m?.44:.47)};
+      pw:m?W*.94:Math.min(W*.62,860),ph:m?H*.88:H*.9,pcx:W*.5,pcy:H*.5};
   const R6=rng((seed^0x7f4a7c15)|0);CFL=[];
   const SPEC=m?[['s',.05,.19,.08],['s',.95,.2,.082],['s',.5,.1,.065],['d',.33,.09],['d',.67,.095],['d',.4,.06],['d',.6,.065]]
               :[['s',.045,.44,.07],['s',.15,.3,.052],['s',.955,.47,.075],['s',.85,.31,.054],['d',.02,.17],['d',.095,.13],['d',.22,.11],['d',.33,.08],['d',.67,.085],['d',.78,.115],['d',.905,.13],['d',.985,.17]];
   for(const s of SPEC){const sun=s[0]==='s';
-    CFL.push({sun,x:s[1]*W,by:H*1.03,h:H*s[2],R:sun?(m?W:H)*s[3]:(m?W*.05:H*.034)*(.9+.2*R6()),lean:(R6()-.5)*.5,ph:R6()*TAU,t:S6_CORNER+.2+R6()*2.6,dur:1.8+R6()*.9,spr:(R6()*3)|0})}
+    CFL.push({sun,x:s[1]*W,by:H*1.03,h:H*s[2],R:sun?(m?W:H)*s[3]:(m?W*.05:H*.034)*(.9+.2*R6()),lean:(R6()-.5)*.5,ph:R6()*TAU,t:S6_CORNER+.2+R6()*1.6,dur:1.8+R6()*.9,spr:(R6()*3)|0})}
 }
 const DYMAX=()=>H*(MOB?.1:.16);        // scene 3 camera tilt
 const DYX=()=>H*(MOB?.04:.05);         // scene 4: the camera drifts up a little more
@@ -548,13 +520,13 @@ function build(){
   for(let i=0;i<NX;i++){const x=X0+i*STEP;ridgeA[i]=ridgeY(x);farA[i]=farY(x);midA[i]=midY(x);frA[i]=front(x)}
 
   // ONE particle system: stars -> fireflies
-  P=[];const ns=MOB?130:200,nf=MOB?46:80;
+  P=[];const ns=LITE?90:(MOB?130:200),nf=LITE?30:(MOB?46:80);
   for(let i=0;i<ns;i++)P.push({x:R(),y:R()*(i<nf?.95:.7),s:R()<.12?1.9:1.1+R()*.5,tw:1+R()*2.5,ph:R()*TAU,b:.45+R()*.55,fly:i<nf,d:R(),
     hx:.04+.92*R(),hy:(MOB?.55:.5)+.42*R(),ax:25+R()*55,ay:12+R()*28,fx:.15+R()*.25,fy:.2+R()*.3,bs:.5+R()*.9,bp:R()*TAU,fl:i%11===0});
   clouds=[];for(let i=0;i<5;i++)clouds.push({spr:CLOUD_SPR[i%3],x:R(),y:.06+R()*.3,sc:.7+R()*1.1,sp:6+R()*10});
   // night stars for scenes 3-6 (the range reaches above the screen so the camera can reveal more sky)
   S3=[];const r3=rng((seed+77)|0);
-  for(let i=0;i<(MOB?170:270);i++)S3.push({x:r3(),y:r3()*.95-.15,s:r3()<.1?2.2:1.2,tw:1+r3()*2.5,ph:r3()*TAU,b:.4+r3()*.6,big:r3()<.08});
+  for(let i=0;i<(LITE?100:(MOB?170:270));i++)S3.push({x:r3(),y:r3()*.95-.15,s:r3()<.1?2.2:1.2,tw:1+r3()*2.5,ph:r3()*TAU,b:.4+r3()*.6,big:r3()<.08});
 
   // sunflowers (hero first) + daisies
   const specs=(MOB?SUN_M:SUN_D).slice(),hero0=specs.filter(s=>s.hero),others=specs.filter(s=>!s.hero);
@@ -574,7 +546,7 @@ function build(){
   for(const s of suns){seq.push(s);for(let k=0;k<per&&di<dz.length;k++)seq.push(dz[di++])}
   while(di<dz.length)seq.push(dz[di++]);
   let t=5.9;endGrow=0;
-  for(const f of seq){f.start=t;t+=f.type==='sun'?.42+R()*.12:.15+R()*.1;endGrow=Math.max(endGrow,f.start+f.full)}
+  for(const f of seq){f.start=t;t+=f.type==='sun'?.3+R()*.1:.1+R()*.08;endGrow=Math.max(endGrow,f.start+f.full)}
   items=seq.slice().sort((a,b)=>a.by-b.by);
 
   // grass in three layers
@@ -683,7 +655,7 @@ function sunHead(f,g,tt){
       const e=eob(pp),Ln=Lp*p.len*e,a=p.ang+(1-pp)*.5*(p.order%2?1:-1)+sin(clock*2+p.ang*3+f.ph)*.012*(.5+Math.abs(wb*.7));
       ctx.save();ctx.rotate(a);ctx.translate(rs*(.9+.1*e),0);ctx.scale(Ln,Ln);petalPath(p.w,p.bend,PROF_S);
       ctx.fillStyle=gSun;ctx.fill();ctx.fillStyle=p.tint;ctx.fill();if(layer===0){ctx.fillStyle='rgba(110,45,0,.3)';ctx.fill()}
-      ctx.lineWidth=.012;ctx.strokeStyle='rgba(150,70,0,.4)';ctx.stroke();ctx.restore()}
+      if(!LITE){ctx.lineWidth=.012;ctx.strokeStyle='rgba(150,70,0,.4)';ctx.stroke()}ctx.restore()}
     const gr=ctx.createRadialGradient(ox,0,rd*.8,ox,0,rd*1.45);gr.addColorStop(0,'rgba(60,25,0,.5)');gr.addColorStop(1,'rgba(60,25,0,0)');
     ctx.fillStyle=gr;ctx.beginPath();ctx.arc(ox,0,rd*1.45,0,TAU);ctx.fill()}
   let dg=eo(clamp((tt-f.diskT)/f.diskDur));if(f.rb!=null)dg=eo(clamp((T5-f.rb-.6)/1.2));
@@ -699,7 +671,7 @@ function daisyHead(f,g,tt){
   if(bp>0){
     for(const p of f.petals){const pp=clamp((bp-p.delay)/.5);if(pp<=0)continue;const e=eob(pp),Ln=R*p.len*e;
       ctx.save();ctx.rotate(p.ang+(1-pp)*.5*p.k);ctx.translate(R*.18,0);ctx.scale(Ln,Ln);petalPath(p.w,p.bend,PROF_D);
-      ctx.fillStyle=gDaisy;ctx.fill();ctx.fillStyle=p.shade;ctx.fill();ctx.lineWidth=.014;ctx.strokeStyle='rgba(140,125,150,.35)';ctx.stroke();ctx.restore()}
+      ctx.fillStyle=gDaisy;ctx.fill();ctx.fillStyle=p.shade;ctx.fill();if(!LITE){ctx.lineWidth=.014;ctx.strokeStyle='rgba(140,125,150,.35)';ctx.stroke()}ctx.restore()}
     const cr=R*.27*(.55+.45*eo(clamp(bp*3)));ctx.drawImage(DAISY_C,-cr,-cr,cr*2,cr*2)}
   ctx.restore()}
 function drawItem(f){
@@ -719,7 +691,7 @@ function genName(o){
   let fs=100*W*o.wf/tot;const capK=.63,capMax=H*o.capMax;
   if(fs*capK>capMax)fs=capMax/capK;
   const sc=fs/100,left=(W-tot*sc)/2,capH=fs*capK,cy=H*o.cy,base=cy+capH/2;
-  const gap=Math.max(MOB?6:9,fs*(MOB?.078:.07)),rD=gap*.8,rS=gap*1.5,accN=[2,1,1,2,1];
+  const gap=Math.max(MOB?6:9,fs*(MOB?.078:.07))*(LITE?1.2:1),rD=gap*.8,rS=gap*1.5,accN=[2,1,1,2,1];
   const tg=[];let x=left,minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
   for(let k=0;k<NAME.length;k++){
     const wk=ws[k]*sc,pad=Math.ceil(fs*.25),cw=Math.ceil(wk+pad*2),chh=Math.ceil(fs*1.4),by=Math.ceil(fs*1.05);
@@ -788,12 +760,12 @@ function genName(o){
   return{FL,FLd,FLs,FIL,TPT,GLN,CP,BF,RB,NB,capH,LS,tfin:o.tfin,swAcc:0,ambN:0};
 }
 function prep3(){
-  N3=genName({sx:0x5bd1e995,cy:MOB?.35:.385,capMax:MOB?.15:.27,wf:MOB?.9:.6,LS:LSTART,span:LSPAN,tfin:TFIN,real:true,tdMin:1.8,tdR:1.6,durMin:3.3,durR:1.7});
+  N3=genName({sx:0x5bd1e995,cy:MOB?.35:.385,capMax:MOB?.15:.27,wf:MOB?.9:.6,LS:LSTART,span:LSPAN,tfin:TFIN,real:true,tdMin:1.2,tdR:1.2,durMin:3.0,durR:1.5});
   PTY=[];layout4();
 }
 // Scene 5: the same flower-letter builder, placed under "Happy New Year"; every flower rises from the meadow
 function prep5(){
-  N5=genName({sx:0x1b873593,cy:MOB?.235:.405,capMax:MOB?.12:.2,wf:MOB?.9:.58,LS:LS5,span:LSPAN5,tfin:TFIN5,real:false,tdMin:8.7,tdR:1.2,durMin:2.8,durR:1.5});
+  N5=genName({sx:0x1b873593,cy:MOB?.235:.405,capMax:MOB?.12:.2,wf:MOB?.9:.58,LS:LS5,span:LSPAN5,tfin:TFIN5,real:false,tdMin:5.0,tdR:1.0,durMin:2.8,durR:1.5});
 }
 
 /* ================= SCENE 4: FIVE LITTLE THOUGHTS (layout) ================= */
@@ -982,7 +954,7 @@ function drawScene4(){
 }
 
 /* ================= SCENE 5: FIREWORKS (particle pool + custom physics) ================= */
-const FWN=2600;
+const FWN=LITE?1100:2600;
 const F_x=new Float32Array(FWN),F_y=new Float32Array(FWN),F_vx=new Float32Array(FWN),F_vy=new Float32Array(FWN),
       F_l=new Float32Array(FWN),F_m=new Float32Array(FWN),F_s=new Float32Array(FWN),F_p=new Float32Array(FWN),
       F_d=new Float32Array(FWN),F_g=new Float32Array(FWN),F_f=new Float32Array(FWN);
@@ -1003,7 +975,7 @@ function fwUpdate(dt){
     F_x[i]+=F_vx[i]*dt;F_y[i]+=F_vy[i]*dt;
     if(f===3&&F_l[i]>.6&&Math.random()<dt*14)fwAdd(F_x[i],F_y[i],(Math.random()-.5)*10,Math.random()*12,.9+Math.random()*.6,F_s[i]*.55,F_p[i],1.5,40,0)}
 }
-function flash(x,y,p,sc){FLS.push({x,y,t0:T5,p,s:sc});if(FLS.length>10)FLS.shift()}
+function flash(x,y,p,sc){FLS.push({x,y,t0:T5,p,s:sc});if(FLS.length>(LITE?4:10))FLS.shift()}
 // type 0 = peony, 1 = ring, 2 = willow. Kept soft: moderate size, moderate counts.
 function burst(x,y,spec,type,sc){
   const Rb=Math.min(W,H)*(MOB?.27:.2)*sc,pick=()=>spec[(Math.random()*spec.length)|0];
@@ -1033,7 +1005,7 @@ function finale(x,y){
 }
 function addRocket(sx,sy,tx,ty,dur,spec,type,sc,main){FWR.push({sx,sy,tx,ty,t0:T5,dur,spec,type,sc,main,x:sx,y:sy})}
 function launchShell(xf,yf,spec,type,sc){
-  if(FWR.length>=(MOB?3:5))return;                           // never too many at once
+  if(FWR.length>=(LITE?2:5))return;                           // never too many at once
   const x=xf*W,ty=yf*H,sy=Math.max(ty+H*.2,toScreen(x,farY(x)).y);   // rises from the hills
   addRocket(x+(Math.random()-.5)*30,sy,x,ty,.9+Math.random()*.4,spec,type,sc,false)}
 function updRockets(dt){
@@ -1052,18 +1024,17 @@ function ring(n,v0,v1,drag,pals,sc){
 // explicit shells: t = launch time (seconds after scene 5 starts), x/y = where it bursts (fractions of the screen)
 // colours: 0 gold, 1 champagne, 2 pink, 3 violet, 4 white · types: 0 peony, 1 ring, 2 willow
 const SH=[
- {t:6.9,x:.17,y:.30,p:[0],ty:0,sc:.95},{t:7.3,x:.83,y:.27,p:[0,1],ty:2,sc:1},
- {t:8.1,x:.30,y:.20,p:[1,2],ty:0,sc:1},{t:8.6,x:.72,y:.33,p:[2],ty:1,sc:.95},
- {t:9.2,x:.12,y:.20,p:[2,3],ty:0,sc:1},{t:9.7,x:.88,y:.22,p:[3],ty:0,sc:1},
- {t:10.3,x:.50,y:.16,p:[4,1],ty:2,sc:1.1},{t:10.9,x:.22,y:.36,p:[2],ty:1,sc:.9},
- {t:11.5,x:.80,y:.34,p:[4],ty:0,sc:.95},{t:12.2,x:.36,y:.14,p:[3,4],ty:0,sc:1},
- {t:12.9,x:.65,y:.12,p:[1,2],ty:2,sc:1},{t:13.7,x:.14,y:.28,p:[0,1],ty:2,sc:1},{t:14.4,x:.86,y:.30,p:[2,3],ty:1,sc:.95},
+ {t:5.9,x:.17,y:.30,p:[0],ty:0,sc:.95},{t:6.2,x:.83,y:.27,p:[0,1],ty:2,sc:1},
+ {t:6.9,x:.30,y:.20,p:[1,2],ty:0,sc:1},{t:7.3,x:.72,y:.33,p:[2],ty:1,sc:.95},
+ {t:7.8,x:.12,y:.20,p:[2,3],ty:0,sc:1},{t:8.2,x:.88,y:.22,p:[3],ty:0,sc:1},
+ {t:8.7,x:.50,y:.16,p:[4,1],ty:2,sc:1.1},{t:9.2,x:.22,y:.36,p:[2],ty:1,sc:.9},
+ {t:9.7,x:.80,y:.34,p:[4],ty:0,sc:.95},
  // loosely in step with the four wishes
- {t:17.6,x:.20,y:.22,p:[1,2],ty:0,sc:1},{t:17.9,x:.80,y:.26,p:[0,3],ty:2,sc:1},
- {t:21.4,x:.25,y:.20,p:[3,4],ty:0,sc:1},{t:21.7,x:.76,y:.30,p:[1],ty:1,sc:.95},
- {t:25.2,x:.18,y:.28,p:[2],ty:2,sc:1},{t:25.5,x:.84,y:.22,p:[0,4],ty:0,sc:1},
- {t:29.0,x:.28,y:.16,p:[1,3],ty:0,sc:1},{t:29.3,x:.72,y:.24,p:[0,2],ty:2,sc:1},
- {t:33.0,x:.30,y:.20,p:[0,1],ty:2,sc:1.05},{t:33.3,x:.70,y:.22,p:[0,1],ty:2,sc:1.05}
+ {t:10.4,x:.20,y:.22,p:[1,2],ty:0,sc:1},{t:10.7,x:.80,y:.26,p:[0,3],ty:2,sc:1},
+ {t:13.5,x:.25,y:.20,p:[3,4],ty:0,sc:1},{t:13.8,x:.76,y:.30,p:[1],ty:1,sc:.95},
+ {t:16.6,x:.18,y:.28,p:[2],ty:2,sc:1},{t:16.9,x:.84,y:.22,p:[0,4],ty:0,sc:1},
+ {t:19.7,x:.28,y:.16,p:[1,3],ty:0,sc:1},{t:20.0,x:.72,y:.24,p:[0,2],ty:2,sc:1},
+ {t:23.0,x:.30,y:.20,p:[0,1],ty:2,sc:1.05},{t:23.3,x:.70,y:.22,p:[0,1],ty:2,sc:1.05}
 ];
 const AUTOP=[[0],[1],[2],[3],[4,1],[2,3],[0,2]];
 
@@ -1237,7 +1208,7 @@ function drawCorner(){
   const c=C6,tt=T6;
   const c0=ei(clamp((tt-S6_PUSH)/3)),c1=ei(clamp((tt-S6_PAPER)/3.2)),cs=1+.36*c0*(1-c1),sh=-H*(MOB?.055:.075)*c0*(1-c1);   // camera moves closer to the envelope, then settles back
   CS6.cs=cs;CS6.sh=sh;
-  const aB=eo(clamp((tt-S6_CORNER)/2)),aL=eo(clamp((tt-6.2)/1.8)),aT=eo(clamp((tt-6.6)/1.8)),aE=eo(clamp((tt-7)/1.6))*(1-clamp((tt-S6_PAPER-.4)/2.4));
+  const aB=eo(clamp((tt-S6_CORNER)/1.6)),aL=eo(clamp((tt-S6_CORNER-.3)/1.4)),aT=eo(clamp((tt-S6_CORNER-.6)/1.4)),aE=eo(clamp((tt-S6_CORNER-.9)/1.3))*(1-clamp((tt-S6_PAPER-.4)/1.6));
   ctx.save();ctx.translate(c.ex,c.ey+sh);ctx.scale(cs,cs);ctx.translate(-c.ex,-c.ey);
   if(aB>0)blanket(aB);
   if(aT>0)teddy(c.tx,c.ty+(1-aT)*H*.05,c.th,aT);
@@ -1272,12 +1243,12 @@ function prep6(jump){
   if(N5){const NB=N5.NB;
     for(const fl of N5.FL){
       fl.rt=S6_DISS+((fl.x1-NB.l)/NB.w)*1.5+R()*.8;
-      fl.fall=R()<.5;fl.fd=4.4+R()*2.6;fl.go=R()*H*L.spread*.7;fl.wd=(R()-.5)*W*.06;fl.sw=18+R()*30;fl.rs=(R()<.5?-1:1)*(.35+R()*.7);
-      fl.vx=(R()-.35)*34*(MOB?.7:1);fl.vy=(R()-.55)*22;fl.dl=9+R()*5}}
+      fl.fall=R()<.5;fl.fd=3+R()*1.8;fl.go=R()*H*L.spread*.7;fl.wd=(R()-.5)*W*.06;fl.sw=18+R()*30;fl.rs=(R()<.5?-1:1)*(.35+R()*.7);
+      fl.vx=(R()-.35)*34*(MOB?.7:1);fl.vy=(R()-.55)*22;fl.dl=6+R()*3}}
   FF.length=0;PET.length=0;LF.length=0;
-  const np=MOB?16:30;
+  const np=LITE?10:(MOB?16:30);
   for(let i=0;i<np;i++)PET.push({x:R()*W,y:R()*H*.95,vx:(R()-.3)*12,vy:12+R()*18,rot:R()*TAU,vr:(R()-.5)*1.5,s:(MOB?5:7)+R()*(MOB?5:8),ph:R()*TAU,fs:.8+R()*1.6,col:R()<.5?0:R()<.6?1:2,a:.5+.35*R()});
-  for(let i=0;i<14;i++)LF.push({sp:.35+R()*.5,ph:R()*TAU,rx:.35+R()*1.1,ry:.25+R()*.8,s:1.2+R()*1.1,bs:.5+R()*1,bp:R()*TAU,t:7.4+R()*2.6});
+  for(let i=0;i<14;i++)LF.push({sp:.35+R()*.5,ph:R()*TAU,rx:.35+R()*1.1,ry:.25+R()*.8,s:1.2+R()*1.1,bs:.5+R()*1,bp:R()*TAU,t:S6_CORNER+1.4+R()*1.6});
   if(jump){fin6=ff6=kill6=true;for(let i=0;i<(MOB?30:50);i++)FF.push(newFF(Math.random()*W,H*(.3+.65*Math.random()),-9))}
   else{fin6=ff6=kill6=false}
   ho6=false;ffAcc=0;
@@ -1304,10 +1275,10 @@ function sizePaper(){
   const c=C6;if(!c||!c.pw)return;
   paper.style.left=(c.pcx-c.pw/2)+'px';paper.style.top=(c.pcy-c.ph/2)+'px';
   paper.style.width=c.pw+'px';paper.style.height=c.ph+'px';
-  let fs=Math.min(MOB?17:22,c.pw/(MOB?19:24)),n=0;
-  const avail=(c.ph-2*.055*c.pw)*.98;
+  let fs=Math.min(MOB?24:30,c.pw/(MOB?15:21)),n=0;
+  const avail=(c.ph-2*.045*c.pw)*.98,FLOOR=MOB?13.5:16;      // text never gets smaller than FLOOR; if still too long, the letter scrolls
   pin.style.fontSize=fs+'px';
-  while(pcol.offsetHeight>avail&&fs>8&&n++<60){fs-=.4;pin.style.fontSize=fs+'px'}
+  while(pcol.offsetHeight>avail&&fs>FLOOR&&n++<80){fs-=.4;pin.style.fontSize=fs+'px'}
 }
 
 // scene 6 per-frame updates: fireworks -> fireflies, drifting petals
@@ -1366,8 +1337,8 @@ function upd5(dt){
   // the golden light shoots up like a rocket and bursts
   if(!F5.rocket&&T5>=S5_ROCKET){F5.rocket=true;addRocket(CX,CY,BX,BY,S5_BURST-S5_ROCKET,[0,1],0,1.35,true)}
   // more fireworks on both sides, then a calmer rhythm (and in scene 6 they stop completely)
-  while(shi<SH.length&&T5>=SH[shi].t){const s=SH[shi++];if(MOB&&shi%3===0)continue;launchShell(s.x,s.y,s.p,s.ty,s.sc)}
-  if(T5>=15.5&&T5>=autoT&&(t6===null||T6<S6_DISS-.5)){
+  while(shi<SH.length&&T5>=SH[shi].t){const s=SH[shi++];if(LITE&&shi%2===0)continue;launchShell(s.x,s.y,s.p,s.ty,s.sc)}
+  if(T5>=24&&T5>=autoT&&(t6===null||T6<S6_DISS-.5)){
     autoT=T5+(T5<26?2.6+Math.random()*1.6:4.2+Math.random()*2.6)*(MOB?1.3:1);
     launchShell(.1+.8*Math.random(),.13+.23*Math.random(),AUTOP[(Math.random()*AUTOP.length)|0],Math.random()<.5?0:Math.random()<.5?1:2,.9+.2*Math.random())}
   updRockets(dt);
@@ -1420,10 +1391,11 @@ function update(dt){
   if(t6!==null)upd6(dt);
   fwUpdate(dt);
 
-  for(let i=D.length-1;i>=0;i--){const d=D[i];d.l-=dt;if(d.l<=0){D.splice(i,1);continue}
+  for(let i=D.length-1;i>=0;i--){const d=D[i];d.l-=dt;if(d.l<=0){D[i]=D[D.length-1];D.pop();continue}
     d.vx*=1-.5*dt;d.vy=d.vy*(1-.45*dt)+(d.gr?d.gr*dt:-6*dt);d.x+=d.vx*dt+sin(clock*2+d.ph)*12*dt;d.y+=d.vy*dt}
 }
 function drawParticles(){
+  if(LITE&&D.length>360)D.splice(0,D.length-360);
   ctx.globalCompositeOperation='lighter';
   for(const d of D){ctx.globalAlpha=clamp(d.l/d.m*1.6)*.9;const s=d.s*5;ctx.drawImage(d.g,d.x-s,d.y-s,s*2,s*2)}
   // ambient motes around the button (scene 1)
@@ -1460,7 +1432,7 @@ function render(){
   m3=t3===null?0:smooth(.3,6.5,T3);
   m4=t4===null?0:smooth(0,3,T4);
   m5=t5===null?0:smooth(3,9,T5);
-  m6=t6===null?0:smooth(S6_DISS,S6_DISS+6,T6);                  // scene 6: bright violet -> deep, peaceful blue-purple
+  m6=t6===null?0:smooth(S6_DISS,S6_DISS+4.5,T6);                  // scene 6: bright violet -> deep, peaceful blue-purple
   drawSky(k);
   if(T>3.4){
     // camera: travels toward the horizon, tilts up (scenes 3-4), pulls back (scene 5), then moves down toward the garden (scene 6). The garden is always there.
@@ -1518,6 +1490,7 @@ function startScene6(){
 
 let last=performance.now();
 function frame(now){
+  if(LITE&&now-last<FRAME_MS){requestAnimationFrame(frame);return}
   const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
   T=t0===null?-1:(clock-t0)*SPEED;
   T3=t3===null?-1:(clock-t3)*SPEED;
@@ -1527,7 +1500,7 @@ function frame(now){
   let dy=t3===null?0:DYMAX()*ei(clamp(T3/5.5))+(t4===null?0:DYX()*ei(clamp(T4/3)));
   CAMM=1;
   if(t5!==null){const pb=ei(clamp((T5-3)/4.6));dy=lerp(DYMAX()+DYX(),DYMAX()*(MOB?1:.95),pb);CAMM=lerp(1,MOB?.9:.88,pb)}   // scene 5: the camera pulls back
-  if(t6!==null){const k6=ei(clamp((T6-S6_DISS)/5.5));dy=lerp(DYMAX()*(MOB?1:.95),0,k6);CAMM=lerp(MOB?.9:.88,1,k6)}          // scene 6: the camera moves down toward the garden
+  if(t6!==null){const k6=ei(clamp((T6-S6_DISS)/4));dy=lerp(DYMAX()*(MOB?1:.95),0,k6);CAMM=lerp(MOB?.9:.88,1,k6)}          // scene 6: the camera moves down toward the garden
   DY=dy;
   update(dt);render();
   if(T>3&&hero.style.display!=='none')hero.style.display='none';
@@ -1536,7 +1509,7 @@ function frame(now){
     if(!prepped&&T>4.5){prep3();prepped=true}
     if(T>endGrow+PAUSE)startScene3();
   }
-  if(t3!==null&&!msgShown&&T3>4.6){msgShown=true;top3.classList.add('show')}
+  if(t3!==null&&!msgShown&&T3>3.2){msgShown=true;top3.classList.add('show')}
   if(t3!==null&&t4===null&&T3>TFIN+HOLD3)startScene4();
   if(t4!==null){
     if(!prepped5&&T4>5){prep5();prepped5=true}                     // quietly prepare the Scene 5 floral name
@@ -1552,31 +1525,34 @@ function frame(now){
     if(!s6&&T5>=END5){s6=true;startScene6()}
   }
   if(t6!==null){
-    cls(b6,'on',T6>=S6_B&&T6<S6_PAPER+1);                          // "Before you go..."
+    cls(b6,'on',T6>=S6_B&&T6<S6_PAPER-.1);                          // "Before you go..."
     if(!ho6&&T6>=S6_PAPER)handoff();                                // the little card becomes the full letter
-    if(ho6)for(let i=0;i<LNs.length;i++)cls(LNs[i],'on',T6>=LTT[i]);   // the letter appears line by line, paragraph by paragraph
+
   }
   requestAnimationFrame(frame);
 }
 function resize(){
-  W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,2,Math.sqrt(3.6e6/(W*H)));
+  W=innerWidth;H=innerHeight;DPR=Math.min(devicePixelRatio||1,LITE?1.25:2,Math.sqrt((LITE?1.1e6:3.6e6)/(W*H)));
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   vig=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.3,W/2,H*.55,Math.max(W,H)*.78);
   vig.addColorStop(0,'rgba(10,5,35,0)');vig.addColorStop(1,'rgba(10,5,35,.5)');
   layout();skyKq=-1;grKq=-1;newGust(clock);build();
   prepped5=false;N5=null;sizePaper();
   if(t3!==null){
-    t3=clock-20/SPEED;prep3();prepped=true;msgShown=true;                     // resized mid-film: jump to a finished state
+   t3=clock-(TFIN+1.5)/SPEED;prep3(); prepped=true;msgShown=true;                     // resized mid-film: jump to a finished state
     if(t5!==null){
       t4=clock-80/SPEED;t5=clock-(t6!==null?130:45)/SPEED;prep5();prepped5=true;
       F5.wave=F5.wave2=F5.rocket=true;shi=SH.length;autoT=t6!==null?1e9:47;FLS.length=0;FWR.length=0;
       top3.classList.remove('show');top3.classList.add('out');
       if(t6!==null){t6=clock-70/SPEED;prep6(true);ho6=true;paperSnap()}
-    }else if(t4!==null){t4=clock-24/SPEED;top3.classList.remove('show');top3.classList.add('out')}
+    }else if(t4!==null){t4=clock-(S5AT-.5)/SPEED;top3.classList.remove('show');top3.classList.add('out')}
     else top3.classList.add('show');
   }else prepped=false;
 }
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(resize,150)});
+let rz,lw=innerWidth,lh=innerHeight;
+addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{
+  if(Math.abs(innerWidth-lw)<3&&Math.abs(innerHeight-lh)<140)return;   // address bar showing or hiding
+  lw=innerWidth;lh=innerHeight;resize()},250)});
 addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')location.reload()});
 try{if(document.fonts){Promise.all([
   document.fonts.load('italic 700 40px "Cormorant Garamond"'),document.fonts.load('600 20px "Cormorant Garamond"'),
