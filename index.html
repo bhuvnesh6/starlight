@@ -153,10 +153,27 @@ clip-path:inset(0 0 52% 0);transition:clip-path 1.3s .15s cubic-bezier(.3,.7,.2,
 .ln.dear{margin-top:.8em;font-weight:700}
 .ln.hy{font-style:italic;font-weight:600;margin:.15em 0 0;font-size:1.04em}
 .ln.sig{font-family:"Allura",cursive;font-weight:400;font-size:2.3em;line-height:1.1;color:#6b3f2c;margin-top:.1em;text-align:right}
+.ln.sci{font-style:italic;font-weight:600;color:#7a5a43;margin:.3em 0 .25em}
+.ln.res{font-style:italic;font-weight:500;font-size:.92em;color:#7a5a43}
+.ln.hy{margin-top:.6em;font-size:1.1em}
+.ln.ks{font-style:italic;font-weight:600;margin:.2em 0 .5em;color:#6b3f2c}
+.ln.wm{font-style:italic;font-weight:500;color:#7a5a43;text-align:right;margin:0}
+.ln.sig{margin-top:0;margin-bottom:.4em}
+#paper .col{padding-bottom:.8em}
 body.mob #paper .ln.to{font-size:2.1em}
 body.mob #paper .ln.sig{font-size:2em}
 
 #paper.on .pin{pointer-events:auto}
+#mfade{position:absolute;left:0;right:0;bottom:0;height:17%;border-radius:0 0 4px 4px;pointer-events:none;opacity:0;transition:opacity .6s ease;
+  background:linear-gradient(180deg,rgba(247,236,214,0),rgba(247,236,214,.96) 70%)}
+#mfade.on{opacity:1}
+#more{position:absolute;left:50%;bottom:2.2%;transform:translate(-50%,8px);padding:.5em 1.3em;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;
+  font-size:17px;letter-spacing:.04em;color:#6b3f2c;background:#fff6e2;border:1.5px solid rgba(160,110,60,.6);border-radius:999px;cursor:pointer;
+  opacity:0;pointer-events:none;transition:opacity .6s ease,transform .6s ease;box-shadow:0 4px 14px rgba(120,80,30,.25);-webkit-tap-highlight-color:transparent}
+#more.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#more span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+body.mob #more{font-size:16px}
 #paper .pin::-webkit-scrollbar{display:none}
 /* phone / low-memory mode: no heavy blur or animated glow */
 body.lite #hny.on{animation:none}
@@ -202,7 +219,7 @@ body.lite #hny,body.lite #msg,body.lite #l1,body.lite .wt,body.lite .tq,body.lit
 <div id="end">And so, a little world begins to bloom...</div>
 
 <div id="top3">
-  <div id="msg">Some people deserve a little extra magic...</div>
+  <div id="msg">Some people deserve a little extra magic like you...</div>
   <svg id="orn" viewBox="0 0 280 40" aria-hidden="true">
     <defs>
       <linearGradient id="ol" x1="0" x2="1"><stop offset="0" stop-color="#ffcf8a" stop-opacity="0"/><stop offset="1" stop-color="#ffd9a0" stop-opacity=".95"/></linearGradient>
@@ -242,7 +259,7 @@ body.lite #hny,body.lite #msg,body.lite #l1,body.lite .wt,body.lite .tq,body.lit
 
 <!-- Scene 5: New Year -->
 <div id="s5">
-  <div id="l1">Some people deserve a little extra magic...</div>
+  <div id="l1">A little extra magic for the girl who's already a little too magical for my heart....</div>
   <h2 id="hny"><span class="w">Happy</span> <span class="w">New</span> <span class="w">Year</span></h2>
   <div id="wish">
     <div class="wt">May this year be gentle with you.</div>
@@ -257,19 +274,32 @@ body.lite #hny,body.lite #msg,body.lite #l1,body.lite .wt,body.lite .tq,body.lit
 <div id="b6">Before you go...</div>
 <div id="paper">
   <div class="sheet"><div class="pin"><div class="col">
-    <div class="ln dt">01 January 2027</div>
     <div class="ln to">To Naina ♡</div>
     <div class="ln s1">Some words are better written from the heart...</div>
     <div class="ln s2">A little letter, made just for you.</div>
     <div class="ln p dear">Dear Naina,</div>
-    <div class="ln p">I wanted to make something a little different for the beginning of your year.</div>
-    <div class="ln p">Something made with code, mathematics, flowers, and lots of little thoughts that I wanted to turn into something beautiful.</div>
-    <div class="ln p">I hope 2027 brings you countless reasons to smile. I hope you find happiness in little things, discover beautiful opportunities, and have days that feel lighter than you expected.</div>
-    <div class="ln p">And whenever life feels a little overwhelming, I hope you remember that you don’t have to figure everything out at once. You deserve kindness, patience, peace, and all the little joys life has to offer.</div>
-    <div class="ln p">Thank you for being a part of some of my ordinary days and making them a little more special.</div>
-    <div class="ln p">I genuinely hope this year is kind to you.</div>
-    <div class="ln hy">Happy New Year, Naina ♡</div>
-    <div class="ln sig">— Bhuvi</div>
+    <div class="ln p">So, you finally made it to the letter! Hehe. :P</div>
+    <div class="ln p">Before anything else, I have a little secret to tell you. Those flowers, that garden, the little details, and everything you saw before this letter? Believe it or not, they were all made using mathematics, physics, and code.</div>
+    <div class="ln p">Every little movement, every flower, every detail had its own calculations behind it. Basically, I made mathematics look pretty just for you. Who knew equations could be this beautiful? :P</div>
+    <div class="ln p">I wanted to turn something technical into something that could make you smile. And honestly, I think you were a pretty good reason to put all those calculations and efforts to work.</div>
+    <div class="ln p">Now, coming to the actual part...</div>
+    <div class="ln p">I hope 2027 brings you countless reasons to smile, beautiful little surprises, exciting opportunities, and moments that make you stop and think, “Life is actually pretty lovely.”</div>
+    <div class="ln p">I hope you laugh a little louder, worry a little less, discover new things, and collect countless happy memories. And on the days when things don’t go as planned, I hope you remember that you don’t have to figure everything out at once. Take your time, breathe, and be a little kinder to yourself, okay?</div>
+    <div class="ln p">And Naina, there’s something I hope you never forget: you’re genuinely someone very special to me. You have this rather unfair little talent of making ordinary moments feel special without even trying. Somehow, even a simple conversation with you can become one of those little moments I find myself smiling about later.</div>
+    <div class="ln p">And Starlight, first of all, I’m a little sorry I came into your life this late. I know that sometimes, the experiences we’ve had with others can make trusting someone a little difficult. But I’d rather let the little moments, genuine smiles, and time do the talking. No rush, no pressure.</div>
+    <div class="ln p">Now, coming to my tiny complaint about you: how exactly are you supposed to explain being this adorable without even trying? It’s honestly becoming a little difficult to act normal about it. :P</div>
+    <div class="ln p">I hope this year gives you all the happiness you deserve. And if I get to be one of the reasons behind a few extra smiles, some unexpected giggles, or those cute little blushing moments when you read my messages... well, let’s just say I’ll consider that a pretty successful year. Hehe.</div>
+    <div class="ln p">Also, a small reminder from your unofficial happiness department: you’re allowed to have lazy days, silly days, overthinking days, and days when you just want to do absolutely nothing. No need to be perfect, no need to have everything figured out. Just be you, Cutie. That’s already pretty wonderful.</div>
+    <div class="ln p">And if 2027 ever forgets to send you a little sunshine, don’t worry. I can always send some your way. Along with terrible jokes, unnecessary scientific discoveries, and probably more flowers than any reasonable person should receive. :P</div>
+    <div class="ln p">Thank you for being such a lovely part of my world, Naina. I’m genuinely glad our paths crossed, and I hope we get to share plenty more laughs, silly conversations, cute surprises, and beautiful little memories this year.</div>
+    <div class="ln sci">One last scientific observation before I let you go...</div>
+    <div class="ln p">After extensive research involving mathematics, physics, and absolutely no bias whatsoever, I’ve reached one very important conclusion: the world looks a little prettier with you in it.</div>
+    <div class="ln p res">Research approved by Bhuvi. No further experiments required. :P</div>
+    <div class="ln p">So here’s wishing my favourite Starlight a year filled with happiness, warmth, laughter, and all the beautiful little things your heart deserves.</div>
+    <div class="ln hy">Happy New Year, Naina! ♡</div>
+    <div class="ln ks">Keep shining, my Starlight. 🌻</div>
+    <div class="ln wm">With lots of warmth (and a tiny bit of extra affection),</div>
+    <div class="ln sig">Bhuvi ♡</div>
   </div></div></div>
 </div>
 <audio id="bgm" preload="auto" loop></audio>
@@ -1254,7 +1284,43 @@ function prep6(jump){
   ho6=false;ffAcc=0;
 }
 // the paper-sized letter takes over from the little card that slid out of the envelope
+/* "Read more" button inside the letter: scrolls to the next piece, paragraph by paragraph */
+const mfade=document.createElement('div');mfade.id='mfade';
+const mbtn=document.createElement('button');mbtn.id='more';mbtn.type='button';mbtn.innerHTML='Read more <span>⌄</span>';
+paper.appendChild(mfade);paper.appendChild(mbtn);
+let moreT=0;
+function moreUpdate(){
+  const atEnd=pin.scrollTop+pin.clientHeight>=pin.scrollHeight-8;
+  const show=ho6&&T6>=S6_PAPER+1.2&&!atEnd;
+  cls(mbtn,'on',show);cls(mfade,'on',show);
+}
+function moreTick(){if(clock-moreT<.25)return;moreT=clock;moreUpdate()}
+mbtn.addEventListener('click',()=>{
+  asUser=true;                                              // stop the automatic scrolling, she is in control now
+  const pr=pin.getBoundingClientRect().top,cur=pin.scrollTop,ch=pin.clientHeight;
+  let target=cur+ch*.72;                                    // fallback: a bit less than one screen
+  for(const el of pcol.children){
+    const top=el.getBoundingClientRect().top-pr+cur,bot=top+el.offsetHeight;
+    if(bot>cur+ch-4){                                       // first paragraph that is not fully visible
+      if(top>cur+30)target=top-ch*.05;                      // bring it near the top
+      break}}
+  target=Math.max(target,cur+ch*.45);                       // always move a good step
+  target=Math.min(target,pin.scrollHeight-ch);
+  pin.scrollTo({top:target,behavior:'smooth'});
+  setTimeout(moreUpdate,900);
+});
+/* the long letter scrolls slowly by itself, so she can read along. It stops the moment she touches it. */
+const AS_DELAY=10;           // seconds the letter stays still after it opens
+const AS_SEC=110;            // seconds the slow scroll takes to reach the end (higher = slower)
+let asY=0,asOn=false,asUser=false,asStart=0;
+function asReset(){asY=0;asUser=false;asOn=true;asStart=clock+AS_DELAY;pin.scrollTop=0}
+['wheel','touchstart','pointerdown','keydown'].forEach(ev=>pin.addEventListener(ev,()=>{asUser=true},{passive:true}));
+function asStep(dt){
+  if(!asOn||asUser||clock<asStart)return;
+  const sd=pin.scrollHeight-pin.clientHeight;if(sd<=2)return;
+  asY=Math.min(sd,asY+sd/AS_SEC*dt);pin.scrollTop=asY}
 function handoff(){
+  asReset();
   ho6=true;
   const c=C6,ew=c.ew,eh=ew*.64,cs=CS6.cs,sh=CS6.sh;
   const cwG=ew*.88,cyG=(c.ey-eh/2)-eh*.28;
@@ -1268,7 +1334,7 @@ function handoff(){
 function paperSnap(){
   paper.style.transition='none';
   paper.style.setProperty('--tx','0px');paper.style.setProperty('--ty','0px');paper.style.setProperty('--ts','1');
-  paper.classList.add('on');void paper.offsetWidth;paper.style.transition='';
+  paper.classList.add('on');void paper.offsetWidth;paper.style.transition='';asReset();
 }
 // size + position the paper, then shrink the text until the WHOLE letter fits without scrolling
 function sizePaper(){
@@ -1276,7 +1342,7 @@ function sizePaper(){
   paper.style.left=(c.pcx-c.pw/2)+'px';paper.style.top=(c.pcy-c.ph/2)+'px';
   paper.style.width=c.pw+'px';paper.style.height=c.ph+'px';
   let fs=Math.min(MOB?24:30,c.pw/(MOB?15:21)),n=0;
-  const avail=(c.ph-2*.045*c.pw)*.98,FLOOR=MOB?13.5:16;      // text never gets smaller than FLOOR; if still too long, the letter scrolls
+  const avail=(c.ph-2*.045*c.pw)*.98,FLOOR=MOB?15:17;      // text never gets smaller than FLOOR; if still too long, the letter scrolls
   pin.style.fontSize=fs+'px';
   while(pcol.offsetHeight>avail&&fs>FLOOR&&n++<80){fs-=.4;pin.style.fontSize=fs+'px'}
 }
@@ -1526,7 +1592,9 @@ function frame(now){
   }
   if(t6!==null){
     cls(b6,'on',T6>=S6_B&&T6<S6_PAPER-.1);                          // "Before you go..."
-    if(!ho6&&T6>=S6_PAPER)handoff();                                // the little card becomes the full letter
+    if(!ho6&&T6>=S6_PAPER)handoff();
+    if(ho6)asStep(dt);
+    if(ho6)moreTick();                                // the little card becomes the full letter
 
   }
   requestAnimationFrame(frame);
